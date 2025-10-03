@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 🌐 Live Demo
+    url: https://fabiyamada.github.io/inzana
+    about: Try the synthesizer online (update this URL as needed)
+  - name: 📚 Web Audio API Documentation
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API
+    about: Learn more about the Web Audio API used in this project

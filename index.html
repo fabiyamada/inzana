@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Sound Designer - Web Audio</title>
+	<link rel="stylesheet" href="styles.css">
+	<link rel="stylesheet" href="themes.css"> <!-- added: external theme CSS (moved from inline) -->
+
+	<!-- small helper CSS to use the runtime --accent-color variable for accents -->
+	<style>
+		:root { --accent-color: #d3d3d3; } /* fallback neutral (light gray) to avoid teal flash */
+		/* use the runtime accent for small info buttons and instrument buttons */
+		.ctrl-info { color: var(--accent-color); border-color: var(--accent-color); background: transparent; }
+		.instr-btn { border: 1px solid var(--accent-color); color: var(--accent-color); background: transparent; }
+		/* focus/outline of controls */
+		button:focus, select:focus, input[type="range"]:focus { outline-color: var(--accent-color); }
+	</style>
+</head>
+<body class="skin-day theme-default">
+
+	
+							<!-- Skin/Theme selectors (unchanged) -->
+					 <div id="themesContainer">
+			<label title="Skin and accent theme" style="display:inline-flex;gap:8px;align-items:center;margin-left:8px;">
+				Skin
+				<select id="skinSelector" aria-label="Skin selector" style="margin-left:6px;">
+					<option value="day">Day</option>
+					<option value="night">Night</option>
+				</select>
+
+				<select id="themeSelector" aria-label="Accent theme selector" style="margin-left:6px;">
+					<option value="default">Default</option>
+					<option value="teal">Teal</option>
+					<option value="purple">Purple</option>
+					<option value="magenta">Magenta</option>
+					<option value="red">Red</option>
+					<option value="green">Green</option>
+				</select>
+			</label>
+			</div>
+			<!-- end skin/theme selectors -->
+
+	<header>
+
+			<h1>in.Zana Sound Designer</h1>
+
+	</header>
+
+	<main>
+		<section class="panel">
+			<h2>Source</h2>
+			<label data-tip="Choose oscillator or noise source" title="Choose oscillator or noise source">
+				Type
+				<button type="button" class="ctrl-info" data-help="Choose 'Oscillator' for pitched tones or 'Noise' for percussive/hissy textures" aria-label="Explain Type">i</button>
+				<select id="sourceType">
+					<option value="osc">Oscillator</option>
+					<option value="noise">Noise</option>
+				</select>
+			</label>
+
+			<div id="oscControls">
+				<label data-tip="Select oscillator waveform (sine, square, saw, triangle)" title="Select oscillator waveform (sine, square, saw, triangle)">
+					Waveform
+					<button type="button" class="ctrl-info" data-help="Waveform shapes change harmonic content: sine = pure, square = hollow, saw = bright, triangle = mellow" aria-label="Explain Waveform">i</button>
+					<select id="waveform">
+						<option>sine</option>
+						<option>square</option>
+						<option>sawtooth</option>
+						<option>triangle</option>
+					</select>
+				</label>
+
+				<label data-tip="Base pitch in Hz (20–5000). Higher = higher pitch" title="Base pitch in Hz (20–5000). Higher = higher pitch">
+					Frequency <span id="freqVal">440</span> Hz
+					<button type="button" class="ctrl-info" data-help="The pitch of the oscillator in Hertz. 440 Hz = A4" aria-label="Explain Frequency">i</button>
+					<input id="freq" type="range" min="20" max="5000" value="440" />
+				</label>
+			</div>
+
+			<label data-tip="Master level (0.0 = silence, 1.0 = full)" title="Master level (0.0 = silence, 1.0 = full)">
+				Level
+				<button type="button" class="ctrl-info" data-help="Overall output gain for the sound (0 to 1)" aria-label="Explain Level">i</button>
+				<input id="level" type="range" min="0" max="1" step="0.01" value="0.7" />
+			</label>
+		</section>
+
+		<section class="panel">
+			<h2>ADSR Envelope (seconds)</h2>
+			<label data-tip="Attack time (how quickly the sound reaches peak)" title="Attack time (how quickly the sound reaches peak)">
+				Attack
+				<button type="button" class="ctrl-info" data-help="How quickly the sound reaches its peak level." aria-label="Explain Attack">i</button>
+				<input id="attack" type="range" min="0" max="2" step="0.01" value="0.01" />
+			</label>
+
+			<label data-tip="Decay time (time to fall to sustain level)" title="Decay time (time to fall to sustain level)">
+				Decay
+				<button type="button" class="ctrl-info" data-help="Time to fall from peak to the sustain level." aria-label="Explain Decay">i</button>
+				<input id="decay" type="range" min="0" max="2" step="0.01" value="0.2" />
+			</label>
+
+			<label data-tip="Sustain level (level held while note is on)" title="Sustain level (level held while note is on)">
+				Sustain
+				<button type="button" class="ctrl-info" data-help="Level kept while the note is held (0–1)." aria-label="Explain Sustain">i</button>
+				<input id="sustain" type="range" min="0" max="1" step="0.01" value="0.6" />
+			</label>
+
+			<label data-tip="Release time (how long sound fades after note off)" title="Release time (how long sound fades after note off)">
+				Release
+				<button type="button" class="ctrl-info" data-help="How long the sound takes to fade out after the note ends." aria-label="Explain Release">i</button>
+				<input id="release" type="range" min="0" max="5" step="0.01" value="0.5" />
+			</label>
+
+			<label data-tip="Note length before release starts (seconds)" title="Note length before release starts (seconds)">
+				Note Length (s)
+				<button type="button" class="ctrl-info" data-help="Duration before the envelope enters the release stage." aria-label="Explain Note Length">i</button>
+				<input id="noteLength" type="range" min="0.1" max="10" step="0.1" value="1.0" />
+			</label>
+		</section>
+
+		<section class="panel">
+			<h2>Filter & Delay</h2>
+			<label data-tip="Filter type controls tonal shaping" title="Filter type controls tonal shaping">
+				Filter Type
+				<button type="button" class="ctrl-info" data-help="Choose lowpass/highpass/bandpass to shape harmonics." aria-label="Explain Filter Type">i</button>
+				<select id="filterType">
+					<option value="lowpass">Lowpass</option>
+					<option value="highpass">Highpass</option>
+					<option value="bandpass">Bandpass</option>
+				</select>
+			</label>
+
+			<label data-tip="Cutoff frequency for the filter in Hz" title="Cutoff frequency for the filter in Hz">
+				Filter Cutoff <span id="cutVal">1000</span> Hz
+				<button type="button" class="ctrl-info" data-help="Frequencies above/below this point will be attenuated depending on filter type." aria-label="Explain Cutoff">i</button>
+				<input id="cutoff" type="range" min="20" max="10000" value="1000" />
+			</label>
+
+			<label data-tip="Delay time (seconds) for echo effect" title="Delay time (seconds) for echo effect">
+				Delay (s)
+				<button type="button" class="ctrl-info" data-help="Time between echoes in seconds." aria-label="Explain Delay">i</button>
+				<input id="delayTime" type="range" min="0" max="1" step="0.01" value="0.15" />
+			</label>
+
+			<label data-tip="Feedback amount for delay (0–0.95). Higher = more repeats" title="Feedback amount for delay (0–0.95). Higher = more repeats">
+				Delay Feedback
+				<button type="button" class="ctrl-info" data-help="How much of the delayed signal is fed back for repeats." aria-label="Explain Delay Feedback">i</button>
+				<input id="delayFeedback" type="range" min="0" max="0.95" step="0.01" value="0.3" />
+			</label>
+		</section>
+
+		<section class="panel">
+			<h2>Actions & Presets</h2>
+			<button id="play">Play</button>
+			<button id="stop">Stop</button>
+			<button id="randomize">Randomize</button>
+			<button id="savePreset">Save Preset</button>
+			<button id="saveToLibrary">Save to Library</button>
+			<input type="file" id="loadPreset" accept=".json" />
+
+
+
+			<div id="instruments">
+				<h3 style="margin:8px 0 6px 0;">Instrument Presets</h3>
+				<div class="instr-list" style="display:flex;flex-wrap:wrap;gap:6px;">
+					<button class="instr-btn" data-preset='{"name":"Acoustic Guitar","sourceType":"osc","waveform":"sawtooth","freq":"330","level":"0.6","attack":"0.005","decay":"0.28","sustain":"0.12","release":"0.7","noteLength":"1.2","filterType":"lowpass","cutoff":"1200","delayTime":"0.12","delayFeedback":"0.18"}'>Acoustic Guitar</button>
+
+					<button class="instr-btn" data-preset='{"name":"Electric Guitar","sourceType":"osc","waveform":"square","freq":"220","level":"0.7","attack":"0.002","decay":"0.18","sustain":"0.25","release":"0.6","noteLength":"1.6","filterType":"lowpass","cutoff":"1800","delayTime":"0.18","delayFeedback":"0.35"}'>Electric Guitar</button>
+
+					<button class="instr-btn" data-preset='{"name":"Piano","sourceType":"osc","waveform":"triangle","freq":"440","level":"0.75","attack":"0.002","decay":"0.5","sustain":"0.18","release":"0.9","noteLength":"1.6","filterType":"lowpass","cutoff":"2200","delayTime":"0.06","delayFeedback":"0.12"}'>Piano</button>
+
+					<button class="instr-btn" data-preset='{"name":"Ukulele","sourceType":"osc","waveform":"sine","freq":"392","level":"0.55","attack":"0.003","decay":"0.22","sustain":"0.14","release":"0.6","noteLength":"1.1","filterType":"lowpass","cutoff":"1400","delayTime":"0.08","delayFeedback":"0.12"}'>Ukulele</button>
+
+					<button class="instr-btn" data-preset='{"name":"Violin","sourceType":"osc","waveform":"sawtooth","freq":"660","level":"0.6","attack":"0.12","decay":"0.3","sustain":"0.9","release":"0.8","noteLength":"3.0","filterType":"bandpass","cutoff":"2600","delayTime":"0.02","delayFeedback":"0.05"}'>Violin</button>
+
+					<button class="instr-btn" data-preset='{"name":"Cello","sourceType":"osc","waveform":"sawtooth","freq":"196","level":"0.66","attack":"0.08","decay":"0.3","sustain":"0.85","release":"1.0","noteLength":"3.0","filterType":"bandpass","cutoff":"1200","delayTime":"0.02","delayFeedback":"0.06"}'>Cello</button>
+
+					<button class="instr-btn" data-preset='{"name":"Double Bass","sourceType":"osc","waveform":"triangle","freq":"110","level":"0.7","attack":"0.06","decay":"0.3","sustain":"0.8","release":"1.2","noteLength":"3.0","filterType":"lowpass","cutoff":"900","delayTime":"0.02","delayFeedback":"0.05"}'>Bass</button>
+
+					<button class="instr-btn" data-preset='{"name":"Flute","sourceType":"osc","waveform":"sine","freq":"880","level":"0.55","attack":"0.02","decay":"0.2","sustain":"0.85","release":"0.6","noteLength":"2.0","filterType":"highpass","cutoff":"1500","delayTime":"0.02","delayFeedback":"0.04"}'>Flute</button>
+
+					<button class="instr-btn" data-preset='{"name":"Organ","sourceType":"osc","waveform":"square","freq":"440","level":"0.7","attack":"0.01","decay":"0.4","sustain":"0.85","release":"0.8","noteLength":"2.4","filterType":"lowpass","cutoff":"3000","delayTime":"0.06","delayFeedback":"0.18"}'>Organ</button>
+
+					<button class="instr-btn" data-preset='{"name":"Brass","sourceType":"osc","waveform":"square","freq":"330","level":"0.75","attack":"0.02","decay":"0.25","sustain":"0.7","release":"0.9","noteLength":"2.0","filterType":"bandpass","cutoff":"2000","delayTime":"0.04","delayFeedback":"0.12"}'>Brass</button>
+				</div>
+				<p style="margin-top:8px;color:#555;font-size:12px;">Click a preset to load its parameters into the controls (then Play to hear).</p>
+			</div>
+
+		</section>
+
+	</main>
+
+	<div id="visualizersContainer">
+	<section id="visualizerPanel" class="panel">
+
+		<canvas id="visCanvas" aria-label="Waveform visualizer"></canvas>
+	</section>
+
+	<section id="visualizerPanel2" class="panel">
+		<canvas id="visCanvas2" aria-label="Advanced generative visualizer" style="width:100%;height:280px;display:block;border-radius:6px;"></canvas>
+	</section>
+	</div>
+
+	<div id="keyboardContainer" style="margin-top:12px;"></div>
+
+	<div id="generatedJSandLibraryContainer"></div>
+
+	<footer>
+		<small>Uses Web Audio API — open in modern browsers | by Fabi Yamada, to my daughters and my fren nah.</small>
+	</footer>
+
+	<script src="app.js"></script>
+
+<script>
+	// filepath: c:\Users\Fabi Yamada\Desktop\Yamada\proyectos\suoundwebapi\index.html (inline)
+	(function(){
+
+		// run after app.js has loaded
+		function wireInstrumentButtons(){
+			const btns = document.querySelectorAll('.instr-btn');
+			if(!btns || !btns.length) return;
+			btns.forEach(b=>{
+				b.addEventListener('click', ()=>{
+					const json = b.getAttribute('data-preset');
+					if(!json) return;
+					try{
+						const preset = JSON.parse(json);
+						// apply to UI if helper exists
+						if(typeof applyPresetToUI === 'function') applyPresetToUI(preset);
+						// update small displays
+						if(preset.freq && document.getElementById('freqVal')) document.getElementById('freqVal').textContent = preset.freq;
+						if(preset.cutoff && document.getElementById('cutVal')) document.getElementById('cutVal').textContent = preset.cutoff;
+						// update generated snippet and shapes
+						if(typeof updateCodePanel === 'function') updateCodePanel();
+						if(typeof updateShapesFromControls === 'function') updateShapesFromControls();
+					}catch(err){
+						console.error('Could not parse preset', err);
+					}
+				});
+			});
+		}
+
+		// if app.js already loaded, wire immediately; otherwise on DOM ready
+		if(window.applyPresetToUI){
+			wireInstrumentButtons();
+		} else {
+			window.addEventListener('DOMContentLoaded', ()=> {
+				// small defer to allow app.js init
+				setTimeout(wireInstrumentButtons, 200);
+			});
+		}
+
+		{ /* added: skin/theme wiring and persistence */ }
+		function applySkinAndTheme(mode, theme){
+			const body = document.body;
+			// normalize
+			const m = (mode === 'night') ? 'skin-night' : 'skin-day';
+			const t = 'theme-' + (theme || 'default');
+			// remove any existing skin/theme classes (simple approach)
+			body.classList.remove('skin-day','skin-night','theme-teal','theme-purple','theme-magenta','theme-red','theme-green','theme-default');
+			body.classList.add(m, t);
+
+			// If the chosen theme is the special "default" option, set a runtime CSS variable
+			// so accents are light gray in day skin and black in night skin. For other themes,
+			// clear the override so themes.css (or theme classes) can control accents.
+			if(theme === 'default'){
+				const accent = (m === 'skin-night') ? '#000000' : '#d3d3d3'; // black for night, lightgray for day
+				body.style.setProperty('--accent-color', accent);
+			} else {
+				// remove inline override so existing theme CSS can take over
+				body.style.removeProperty('--accent-color');
+			}
+		}
+
+		function initSkinControls(){
+			const skinSel = document.getElementById('skinSelector');
+			const themeSel = document.getElementById('themeSelector');
+
+			// load saved preferences (default theme fallback changed to 'default')
+			const savedSkin = localStorage.getItem('soundapp-skin') || 'day';
+			const savedTheme = localStorage.getItem('soundapp-theme') || 'default';
+
+			// set UI and apply
+			if(skinSel) skinSel.value = savedSkin;
+			if(themeSel) themeSel.value = savedTheme;
+			applySkinAndTheme(savedSkin, savedTheme);
+
+			// wire events
+			if(skinSel) skinSel.addEventListener('change', (e)=>{
+				const v = e.target.value || 'day';
+				localStorage.setItem('soundapp-skin', v);
+				applySkinAndTheme(v, (themeSel && themeSel.value) || 'default');
+			});
+			if(themeSel) themeSel.addEventListener('change', (e)=>{
+				const v = e.target.value || 'default';
+				localStorage.setItem('soundapp-theme', v);
+				applySkinAndTheme((skinSel && skinSel.value) || 'day', v);
+			});
+		}
+
+		// ensure wiring runs after DOM ready (and after app.js init)
+		if(document.readyState === 'loading'){
+			window.addEventListener('DOMContentLoaded', ()=> {
+				// small defer to allow app.js init
+				setTimeout(()=>{
+					try{ initSkinControls(); }catch(e){ console.warn('Could not init skin controls', e); }
+					// existing instrument wiring might be called here too
+					if(typeof applyPresetToUI === 'function') {
+						// re-run instrument wiring if needed (wireInstrumentButtons is defined above)
+						if(typeof wireInstrumentButtons === 'function') wireInstrumentButtons();
+					}
+				}, 200);
+			});
+		} else {
+			setTimeout(()=>{
+				try{ initSkinControls(); }catch(e){ console.warn('Could not init skin controls', e); }
+			}, 0);
+		}
+
+	})();
+</script>
+</body>
+</html>
+
+

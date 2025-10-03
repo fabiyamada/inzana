@@ -1,0 +1,253 @@
+/* core fallback variables (will be overridden by theme + skin) */
+:root{
+	/* accent fallbacks */
+	--accent: #c1c1c1;
+	--accent-strong: #999999;
+
+    --night-accent: #3c3c3c17;
+    --night-accent-strong: #31313179;
+
+	/* day palette fallbacks */
+	--day-bg: #f5f7fb;
+	--day-text: #0f1722;
+	--day-panel-bg: #ffffff;
+	--day-panel-border: rgba(15,23,42,0.06);
+	--day-input-bg: #fff;
+	--day-canvas-bg: #ffffff;
+	--day-muted: #6b7280;
+
+	/* night palette fallbacks */
+	--night-bg: #071023;
+	--night-text: #e6eef8;
+	--night-panel-bg: rgba(255,255,255,0.03);
+	--night-panel-border: rgba(255,255,255,0.06);
+	--night-input-bg: rgba(255,255,255,0.02);
+	--night-canvas-bg: #071023;
+	--night-muted: #9fb0c8;
+}
+
+.theme-default{
+    /* neutral gray accent for default theme */
+    --day-accent: #ffffff;
+    --day-accent-strong: #bebebe;
+
+    --day-bg:#f8f8f8; --day-panel-bg:#e2e2e2; --day-text:#424242; --day-panel-border:rgba(147, 147, 147, 0.06);
+	--day-input-bg:#c3c3c3; --day-canvas-bg:#ffffff; --day-muted:#9e9e9e;
+
+    --night-accent: #000000;
+    --night-accent-strong: #31313179;
+
+	--night-bg: #071023;
+	--night-text: #e6eef8;
+	--night-panel-bg: #040d20;
+	--night-panel-border: #ffffff0f;
+	--night-input-bg: #1010109d;
+	--night-canvas-bg: #071023;
+	--night-muted: #9fb0c8;
+}
+/* theme classes set palette variations for both day and night */
+.theme-teal{
+	--day-accent: #0ea5a4; --day-accent-strong: #028f8d;
+    
+	--day-bg:#0ea5a571; --day-panel-bg:#baffff; --day-text:#062029; --day-panel-border:rgba(2,40,40,0.06);
+	--day-input-bg:#0ea5a571; --day-canvas-bg:#0ea5a571; --day-muted:#5b7280;
+
+    --night-accent: #0ea5a4; --night-accent-strong: #028f8d;
+	--night-bg:#03121a; --night-panel-bg: #03121a80; --night-text:#e6f6f4; --night-panel-border: rgba(14,46,45,0.18);
+	--night-input-bg: rgba(255,255,255,0.03); --night-canvas-bg:#041217; --night-muted:#9fd5cc;
+}
+
+.theme-purple{
+	--day-accent: #8b5cf6; --day-accent-strong: #5b21b6;
+
+	--day-bg:#d5c1f9; --day-panel-bg:#8157c988; --day-text:#1b0636; --day-panel-border:rgba(27,6,54,0.06);
+	--day-input-bg:#fff; --day-canvas-bg:#8b5cf6; --day-muted:#7a6fb0;
+
+    --night-accent: #8b5cf6; --night-accent-strong: #5b21b6;
+	--night-bg:#0b0520; --night-panel-bg: #ffffff08; --night-text:#efe9ff; --night-panel-border: rgba(255,255,255,0.06);
+	--night-input-bg: rgba(255,255,255,0.02); --night-canvas-bg:#080319; --night-muted:#cbbcff;
+}
+
+.theme-magenta{
+	--day-accent: #d946ef; --day-accent-strong: #a21caf;
+	--day-bg:#f7c1ff; --day-panel-bg:#d846ef62; --day-text:#2a042b; --day-panel-border:rgba(42,4,43,0.06);
+	--day-input-bg:#d946ef; --day-canvas-bg:#d946ef; --day-muted:#a56b9b;
+
+    --night-accent: #d946ef; --night-accent-strong: #a21caf;
+	--night-bg:#1a0620; --night-panel-bg: #2f0735; --night-text:#ffe9ff; --night-panel-border: rgba(255,255,255,0.06);
+	--night-input-bg: #52005e; --night-canvas-bg:#120317; --night-muted:#ffb8f0;
+}
+
+.theme-red{
+	--day-accent: #ef4444; --day-accent-strong: #b91c1c;
+	--day-bg:#ffbbbb; --day-panel-bg:#ff8282; --day-text:#2b0a0a; --day-panel-border:rgba(43,10,10,0.06);
+	--day-input-bg:#ff6e6e; --day-canvas-bg:#9e3535; --day-muted:#b06b6b;
+
+    --night-accent: #ef4444; --night-accent-strong: #b91c1c;
+	--night-bg:#170707; --night-panel-bg:#270b0b; --night-text:#ffecec; --night-panel-border: rgba(255,255,255,0.06);
+	--night-input-bg: rgba(255,255,255,0.02); --night-canvas-bg:#120506; --night-muted:#ffbdbd;
+}
+
+.theme-green{
+	--day-accent: #10b981; --day-accent-strong: #047857;
+	--day-bg:#b9ffdf; --day-panel-bg:#65ffa5; --day-text:#062919; --day-panel-border:rgba(6,41,25,0.06);
+	--day-input-bg:#31ffa6; --day-canvas-bg:#a8ffa9; --day-muted:#6fa08a;
+
+    --night-accent: #10b981; --night-accent-strong: #047857;
+	--night-bg:#041816; --night-panel-bg: #031a12; --night-text:#e9fff6; --night-panel-border: rgba(255,255,255,0.06);
+	--night-input-bg: rgba(255,255,255,0.02); --night-canvas-bg:#051814; --night-muted:#bff7df;
+}
+
+/* skin classes pull the proper palette (day or night) into operational variables */
+.skin-day{
+    --accent: var(--day-accent);
+	--accent-strong: var(--day-accent-strong);
+	--bg: var(--day-bg);
+	--text: var(--day-text);
+	--panel-bg: var(--day-panel-bg);
+	--panel-border: var(--day-panel-border);
+	--input-bg: var(--day-input-bg);
+	--canvas-bg: var(--day-canvas-bg);
+	--muted: var(--day-muted);
+}
+.skin-night{
+    --accent: var(--night-accent);
+    --accent-strong: var(--night-accent-strong);
+
+	--bg: var(--night-bg);
+	--text: var(--night-text);
+	--panel-bg: var(--night-panel-bg);
+	--panel-border: var(--night-panel-border);
+	--input-bg: var(--night-input-bg);
+	--canvas-bg: var(--night-canvas-bg);
+	--muted: var(--night-muted);
+}
+
+/* page & components use the unified variables */
+body{
+	background: var(--bg);
+	color: var(--text);
+	transition: background-color .25s, color .25s;
+	font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+	margin: 0; padding: 18px;
+}
+
+header h1{ margin:0 0 12px 0; color:var(--text); font-size:1.4rem; }
+
+/* panel */
+.panel, #libraryPanel, #keyboardPanel{
+	background: var(--panel-bg);
+	border: 1px solid var(--panel-border);
+	border-radius: 8px;
+	padding: 12px;
+	transition: background-color .25s, border-color .25s, color .25s;
+	box-shadow: 0 6px 18px rgba(2,8,23,0.03);
+}
+select {
+    background: var(--panel-bg);
+    color:var(--text); 
+    	border: 1px solid var(--panel-border);
+	padding:6px;
+	border-radius:6px;
+}
+select option {
+    background: var(--panel-bg);
+    color:var(--text); 
+}
+select option:hover {
+    background: var(--panel-bg);
+
+}
+
+/* controls */
+label{ display:block; margin:8px 0; color:var(--text); }
+input[type="range"], input[type="file"]{
+	background: var(--input-bg);
+	color: var(--text);
+	border: 1px solid var(--panel-border);
+	padding:6px;
+	border-radius:6px;
+}
+
+/* buttons & instrument buttons */
+button, .instr-btn, .ctrl-info{
+	transition: all .12s;
+}
+button{
+	background: var(--accent);
+	color: var(--text);
+	border: none;
+	padding: 6px 10px;
+	border-radius: 6px;
+	cursor: pointer;
+	box-shadow: 0 6px 18px rgba(2,8,23,0.06);
+}
+.ctrl-info{
+	background: transparent;
+	color: var(--accent);
+	border: 1px solid transparent;
+	padding: 2px 4px;
+	border-radius: 4px;
+    position: relative;
+    bottom: 5px;
+    font-size: 8px;
+}
+.ctrl-info:hover{
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+.instr-btn{
+	background: linear-gradient(180deg, rgba(0,0,0,0.02), rgba(255,255,255,0.02));
+/*	border:1px solid var(--panel-border);
+	color:var(--text);
+    */
+	padding:6px 10px;
+	border-radius:6px;
+	cursor:pointer;
+}
+.instr-btn:hover{
+	border-color: var(--accent);
+	color: var(--accent-strong);
+	box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+}
+
+/* canvas visuals */
+#visCanvas, #visCanvas2{
+	width:100%;
+	height:280px;
+	display:block;
+	border-radius:6px;
+	background: var(--canvas-bg);
+	box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+	border: 1px solid var(--panel-border);
+}
+
+/* footer muted text */
+footer small{ color: var(--muted); display:block; margin-top:12px; }
+
+/* simple range/thumb styling */
+input[type="range"]{
+	-webkit-appearance:none;
+	appearance:none;
+	height:6px;
+	border-radius:6px;
+	background: linear-gradient(90deg, var(--panel-border), var(--panel-border));
+}
+input[type="range"]::-webkit-slider-thumb{
+	-webkit-appearance:none;
+	width:14px;height:14px;border-radius:50%;
+	background:var(--accent); box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+	border:2px solid rgba(255,255,255,0.2);
+	cursor:pointer;
+}
+input[type="range"]::-moz-range-thumb{
+	width:14px;height:14px;border-radius:50%;
+	background:var(--accent); border:0; cursor:pointer;
+}
+
+
+.sd-black-key{
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+}
